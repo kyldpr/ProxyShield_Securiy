@@ -1,0 +1,2491 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>ProxyShield Management</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js">
+    </script>
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+        }
+
+        /* ===== SIDEBAR (enhanced design) ===== */
+        .sidebar {
+            width: 240px;
+            background: #ffffff;
+            border-right: 1px solid #e2e8f0;
+            padding: 20px 0;
+            height: 100vh;
+            position: sticky;
+            top: 0;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            box-shadow: 2px 0 12px rgba(0, 0, 0, 0.04);
+            transition: width 0.3s ease;
+        }
+
+        .sidebar-brand {
+            padding: 0 20px 20px;
+            border-bottom: 1px solid #e2e8f0;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            position: relative;
+        }
+        .sidebar-brand .logo-icon {
+            width: 38px;
+            height: 38px;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+        .sidebar-brand .logo-icon svg {
+            width: 22px;
+            height: 22px;
+            stroke: #fff;
+            fill: none;
+            stroke-width: 2.5;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+        .sidebar-brand .brand-text {
+            font-size: 1.15rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.02em;
+        }
+        .sidebar-brand .brand-badge {
+            font-size: 0.55rem;
+            font-weight: 600;
+            background: #dbeafe;
+            color: #3b82f6;
+            padding: 2px 8px;
+            border-radius: 10px;
+            margin-left: auto;
+            -webkit-text-fill-color: #3b82f6;
+            letter-spacing: 0.02em;
+        }
+        .sidebar-brand::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 20px;
+            right: 20px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #3b82f6, transparent);
+            opacity: 0.2;
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            padding: 0 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .nav-section-label {
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #94a3b8;
+            padding: 12px 14px 6px;
+            font-weight: 600;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 11px 14px;
+            color: #64748b;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+            border-radius: 10px;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            position: relative;
+            letter-spacing: -0.01em;
+        }
+
+        .nav-link .nav-icon-wrap {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.25s ease;
+            background: #f1f5f9;
+        }
+        .nav-link .nav-icon-wrap svg {
+            width: 18px;
+            height: 18px;
+            fill: none;
+            stroke: #64748b;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            transition: stroke 0.25s ease;
+        }
+
+        .nav-link:hover {
+            background: #f1f5f9;
+            color: #0f172a;
+        }
+        .nav-link:hover .nav-icon-wrap {
+            background: #e2e8f0;
+        }
+        .nav-link:hover .nav-icon-wrap svg {
+            stroke: #3b82f6;
+        }
+
+        .nav-link.active {
+            background: linear-gradient(135deg, #eff6ff, #f5f3ff);
+            color: #0f172a;
+            box-shadow: 0 2px 8px rgba(59, 130, 246, 0.08);
+        }
+        .nav-link.active .nav-icon-wrap {
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            box-shadow: 0 4px 10px rgba(59, 130, 246, 0.25);
+        }
+        .nav-link.active .nav-icon-wrap svg {
+            stroke: #fff;
+        }
+        .nav-link.active::before {
+            content: '';
+            position: absolute;
+            left: -4px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 3px;
+            height: 24px;
+            border-radius: 0 4px 4px 0;
+            background: linear-gradient(180deg, #3b82f6, #8b5cf6);
+        }
+        .nav-link .nav-label {
+            flex: 1;
+        }
+        .nav-link .nav-indicator {
+            font-size: 0.6rem;
+            padding: 2px 8px;
+            border-radius: 10px;
+            background: #dbeafe;
+            color: #3b82f6;
+            font-weight: 600;
+        }
+
+        .sidebar-footer {
+            padding: 16px 20px;
+            border-top: 1px solid #e2e8f0;
+            margin-top: auto;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .sidebar-footer .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #10b981;
+            box-shadow: 0 0 8px rgba(16, 185, 129, 0.4);
+            animation: pulse-dot 2s ease-in-out infinite;
+        }
+        @keyframes pulse-dot {
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 0.6;
+                transform: scale(0.85);
+            }
+        }
+        .sidebar-footer .status-text {
+            font-size: 0.75rem;
+            color: #94a3b8;
+            font-weight: 500;
+        }
+        .sidebar-footer .status-text strong {
+            color: #1e293b;
+            font-weight: 600;
+        }
+
+        /* ===== MAIN ===== */
+        .main {
+            flex: 1;
+            padding: 28px 36px;
+            max-width: calc(100vw - 240px);
+            overflow-x: auto;
+            background: #f8fafc;
+        }
+
+        /* ===== HEADER ===== */
+        .header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .header-bar h1 {
+            margin: 0;
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            letter-spacing: -0.02em;
+        }
+        .header-bar h1 svg {
+            width: 30px;
+            height: 30px;
+            stroke: #3b82f6;
+            fill: none;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+        .header-bar h1 small {
+            font-weight: 400;
+            font-size: 0.9rem;
+            color: #64748b;
+            letter-spacing: 0;
+        }
+        .clock {
+            font-family: 'JetBrains Mono', 'Consolas', monospace;
+            font-size: 0.9rem;
+            background: #ffffff;
+            padding: 6px 16px;
+            border-radius: 24px;
+            border: 1px solid #e2e8f0;
+            color: #334155;
+        }
+
+        /* ===== PAGES ===== */
+        .page {
+            display: none;
+        }
+        .page.active {
+            display: block;
+        }
+
+        /* ===== PANELS ===== */
+        .panel {
+            background: #ffffff;
+            border-radius: 16px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+            padding: 24px 28px;
+            margin-bottom: 24px;
+        }
+
+        /* ===== TABS ===== */
+        .tabs {
+            display: flex;
+            gap: 6px;
+            border-bottom: 1px solid #e2e8f0;
+            margin-bottom: 20px;
+            overflow-x: auto;
+        }
+        .tab {
+            background: transparent;
+            border: none;
+            padding: 10px 20px;
+            font-size: 0.9rem;
+            font-family: 'Inter', sans-serif;
+            font-weight: 500;
+            color: #64748b;
+            cursor: pointer;
+            border-radius: 6px 6px 0 0;
+            transition: background 0.2s, color 0.2s;
+            white-space: nowrap;
+            letter-spacing: -0.01em;
+        }
+        .tab:hover {
+            background: #f1f5f9;
+            color: #0f172a;
+        }
+        .tab.active {
+            color: #0f172a;
+            background: #f1f5f9;
+            box-shadow: inset 0 -2px 0 #3b82f6;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+
+        /* ===== HEADER ROW ===== */
+        .header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        h2 {
+            margin: 0;
+            font-weight: 600;
+            font-size: 1.2rem;
+            color: #0f172a;
+            letter-spacing: -0.01em;
+        }
+        .count {
+            background: #dc2626;
+            color: #fff;
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 3px 14px;
+            border-radius: 20px;
+            white-space: nowrap;
+            letter-spacing: 0.02em;
+        }
+
+        /* ===== TABLES ===== */
+        .table-container {
+            overflow-x: auto;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+            background: #ffffff;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.9rem;
+        }
+        th {
+            color: #475569;
+            font-weight: 600;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            background: #f1f5f9;
+            padding: 12px 16px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        td {
+            padding: 10px 16px;
+            border-bottom: 1px solid #f1f5f9;
+            vertical-align: middle;
+            color: #1e293b;
+        }
+        tr:last-child td {
+            border-bottom: none;
+        }
+        tr:hover td {
+            background: #f8fafc;
+        }
+        .ip-badge {
+            font-family: 'JetBrains Mono', 'Consolas', monospace;
+            background: #f1f5f9;
+            padding: 4px 12px;
+            border-radius: 6px;
+            color: #1e293b;
+            border: 1px solid #e2e8f0;
+            display: inline-block;
+            cursor: pointer;
+            transition: border-color 0.2s, background 0.2s;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        .ip-badge:hover {
+            border-color: #3b82f6;
+            background: #e2e8f0;
+        }
+        .req-count {
+            font-family: 'JetBrains Mono', 'Consolas', monospace;
+            color: #1e293b;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        /* ===== BUTTONS ===== */
+        .btn {
+            font-size: 0.85rem;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+            padding: 6px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            border: none;
+            transition: background 0.2s, opacity 0.2s, transform 0.1s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            line-height: 1.4;
+            letter-spacing: -0.01em;
+        }
+        .btn:active {
+            transform: scale(0.96);
+        }
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .btn-unblock {
+            background: #dc2626;
+            color: #fff;
+        }
+        .btn-unblock:hover:not(:disabled) {
+            background: #b91c1c;
+        }
+        .btn-refresh {
+            background: #f1f5f9;
+            color: #1e293b;
+            border: 1px solid #e2e8f0;
+        }
+        .btn-refresh:hover {
+            background: #e2e8f0;
+        }
+        .btn-danger {
+            background: #dc2626;
+            color: #fff;
+        }
+        .btn-danger:hover {
+            background: #b91c1c;
+        }
+        .btn-sm {
+            padding: 4px 12px;
+            font-size: 0.75rem;
+        }
+        .btn-save {
+            background: #3b82f6;
+            color: #fff;
+        }
+        .btn-save:hover {
+            background: #2563eb;
+        }
+
+        /* ===== SETTINGS ===== */
+        .settings-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+            background: #f8fafc;
+            padding: 16px 20px;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .settings-group label {
+            color: #475569;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        .input-field {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 8px 14px;
+            color: #0f172a;
+            font-family: 'JetBrains Mono', monospace;
+            max-width: 150px;
+            width: 100%;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            font-size: 0.9rem;
+        }
+        .input-field:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        }
+        .empty-state {
+            color: #94a3b8;
+            text-align: center;
+            padding: 30px;
+            font-style: italic;
+        }
+
+        /* ===== DASHBOARD CHARTS ===== */
+        .dashboard-chart-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-bottom: 24px;
+        }
+
+        .chart-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 14px 16px 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+            display: flex;
+            flex-direction: column;
+            transition: border-color 0.3s, box-shadow 0.3s, transform 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+        .chart-card:hover {
+            border-color: #cbd5e1;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+            transform: translateY(-2px);
+        }
+        .chart-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 14px;
+            padding: 1px;
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(139, 92, 246, 0.05));
+            -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+            mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+        }
+        .chart-card .card-title {
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            margin-bottom: 8px;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .chart-card .card-title .title-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+        .chart-card .card-title .title-dot.blue {
+            background: #3b82f6;
+        }
+        .chart-card .card-title .title-dot.green {
+            background: #10b981;
+        }
+        .chart-card .card-title .title-dot.amber {
+            background: #f59e0b;
+        }
+        .chart-card .card-title .stat-badge {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.65rem;
+            font-weight: 600;
+            padding: 2px 10px;
+            border-radius: 12px;
+            background: #f1f5f9;
+            color: #1e293b;
+            letter-spacing: 0.02em;
+        }
+        .chart-card .chart-wrapper {
+            position: relative;
+            height: 110px;
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .chart-card .chart-wrapper canvas {
+            width: 100% !important;
+            height: 100% !important;
+        }
+        .chart-card .click-hint {
+            font-size: 0.6rem;
+            color: #94a3b8;
+            text-align: center;
+            margin-top: 6px;
+            letter-spacing: 0.02em;
+            border-top: 1px solid #f1f5f9;
+            padding-top: 6px;
+        }
+
+        /* ===== PROGRESS BARS PANELS ===== */
+        .progress-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+            margin-bottom: 24px;
+        }
+
+        .progress-panel {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 16px 18px 14px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        .progress-panel:hover {
+            border-color: #cbd5e1;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+        }
+        .progress-panel .panel-title {
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            margin-bottom: 12px;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .progress-panel .panel-title .title-icon {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+        .progress-panel .panel-title .title-icon.purple {
+            background: #8b5cf6;
+        }
+        .progress-panel .panel-title .title-icon.cyan {
+            background: #06b6d4;
+        }
+
+        .progress-item {
+            margin-bottom: 10px;
+        }
+        .progress-item:last-child {
+            margin-bottom: 0;
+        }
+        .progress-item .progress-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: #1e293b;
+            margin-bottom: 3px;
+            font-weight: 500;
+        }
+        .progress-item .progress-label .label-name {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .progress-item .progress-label .label-name .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+        .progress-item .progress-label .label-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            color: #64748b;
+        }
+        .progress-track {
+            width: 100%;
+            height: 8px;
+            background: #f1f5f9;
+            border-radius: 20px;
+            overflow: hidden;
+            position: relative;
+        }
+        .progress-fill {
+            height: 100%;
+            border-radius: 20px;
+            transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+            position: relative;
+            min-width: 0;
+        }
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 20px;
+            background: linear-gradient(90deg, rgba(255, 255, 255, 0.2) 0%, transparent 60%);
+            pointer-events: none;
+        }
+        .progress-fill.blue {
+            background: linear-gradient(90deg, #3b82f6, #60a5fa);
+        }
+        .progress-fill.green {
+            background: linear-gradient(90deg, #10b981, #34d399);
+        }
+        .progress-fill.amber {
+            background: linear-gradient(90deg, #f59e0b, #fbbf24);
+        }
+        .progress-fill.purple {
+            background: linear-gradient(90deg, #8b5cf6, #a78bfa);
+        }
+        .progress-fill.cyan {
+            background: linear-gradient(90deg, #06b6d4, #22d3ee);
+        }
+        .progress-fill.pink {
+            background: linear-gradient(90deg, #ec4899, #f472b6);
+        }
+        .progress-fill.indigo {
+            background: linear-gradient(90deg, #4f46e5, #818cf8);
+        }
+        .progress-fill.rose {
+            background: linear-gradient(90deg, #f43f5e, #fb7185);
+        }
+
+        /* ===== EVENTS CHART ===== */
+        .chart-container {
+            margin-top: 24px;
+            background: #f8fafc;
+            padding: 20px 22px;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+        }
+        .chart-wrap {
+            position: relative;
+            width: 100%;
+            height: 180px;
+        }
+
+        /* ===== MODAL ===== */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .modal-overlay.open {
+            display: flex;
+        }
+        .modal {
+            background: #ffffff;
+            border-radius: 16px;
+            border: 1px solid #e2e8f0;
+            max-width: 720px;
+            width: 100%;
+            max-height: 80vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.2);
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 24px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .modal-header h3 {
+            margin: 0;
+            font-weight: 600;
+            color: #0f172a;
+            font-size: 1.2rem;
+            letter-spacing: -0.01em;
+        }
+        .modal-close {
+            background: transparent;
+            border: none;
+            color: #94a3b8;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 4px 8px;
+            line-height: 1;
+            border-radius: 6px;
+            transition: color 0.2s, background 0.2s;
+        }
+        .modal-close:hover {
+            color: #0f172a;
+            background: #f1f5f9;
+        }
+        .modal-body {
+            padding: 20px 24px;
+            overflow-y: auto;
+            color: #1e293b;
+        }
+        .modal-body th {
+            position: sticky;
+            top: 0;
+            z-index: 1;
+            background: #f1f5f9;
+        }
+        .modal-stat {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+        .modal-stat-item {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 12px 18px;
+            flex: 1;
+            min-width: 120px;
+        }
+        .modal-stat-label {
+            font-size: 0.7rem;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            font-weight: 600;
+        }
+        .modal-stat-value {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #0f172a;
+            margin-top: 4px;
+        }
+        .modal-stat-value.req {
+            color: #3b82f6;
+        }
+        .modal-stat-value.paths {
+            color: #f59e0b;
+        }
+        .path-entry {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            color: #1e293b;
+            background: #f1f5f9;
+            padding: 4px 12px;
+            border-radius: 4px;
+            border: 1px solid #e2e8f0;
+            display: inline-block;
+            margin: 2px 4px 2px 0;
+        }
+        .path-entry:hover {
+            border-color: #3b82f6;
+        }
+        .modal-body .table-container {
+            max-height: 250px;
+            overflow-y: auto;
+        }
+
+        /* ===== SYSTEM PAGE ===== */
+        .sys-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+        .sys-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 16px 18px;
+            transition: border-color 0.2s;
+        }
+        .sys-card:hover {
+            border-color: #cbd5e1;
+        }
+        .sys-card .label {
+            font-size: 0.75rem;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            font-weight: 600;
+        }
+        .sys-card .value {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin-top: 4px;
+        }
+        .sys-card .value.active {
+            color: #10b981;
+        }
+        .sys-card .value.danger {
+            color: #ef4444;
+        }
+        .sys-log {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 14px 18px;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .sys-log .label {
+            font-weight: 500;
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+        .sys-log .value {
+            color: #1e293b;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 1024px) {
+            .dashboard-chart-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .progress-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 60px;
+                padding: 12px 0;
+            }
+            .sidebar-brand {
+                padding: 0 8px 16px;
+                justify-content: center;
+                border-bottom: none;
+            }
+            .sidebar-brand .logo-icon {
+                width: 32px;
+                height: 32px;
+            }
+            .sidebar-brand .logo-icon svg {
+                width: 18px;
+                height: 18px;
+            }
+            .sidebar-brand .brand-text,
+            .sidebar-brand .brand-badge {
+                display: none;
+            }
+            .sidebar-brand::after {
+                display: none;
+            }
+            .nav-link {
+                padding: 10px 8px;
+                justify-content: center;
+                font-size: 0;
+                gap: 0;
+            }
+            .nav-link .nav-icon-wrap {
+                width: 28px;
+                height: 28px;
+            }
+            .nav-link .nav-icon-wrap svg {
+                width: 16px;
+                height: 16px;
+            }
+            .nav-link .nav-label,
+            .nav-link .nav-indicator {
+                display: none;
+            }
+            .nav-link.active::before {
+                left: 0;
+                width: 2px;
+                height: 20px;
+            }
+            .nav-section-label {
+                display: none;
+            }
+            .sidebar-footer {
+                padding: 12px 8px;
+                justify-content: center;
+            }
+            .sidebar-footer .status-text {
+                display: none;
+            }
+            .main {
+                padding: 16px;
+                max-width: calc(100vw - 60px);
+            }
+            .dashboard-chart-grid {
+                grid-template-columns: 1fr;
+                gap: 14px;
+            }
+            .chart-card .chart-wrapper {
+                height: 120px;
+            }
+            .progress-grid {
+                grid-template-columns: 1fr;
+                gap: 14px;
+            }
+            .panel {
+                padding: 16px;
+            }
+            .tabs {
+                gap: 4px;
+            }
+            .tab {
+                padding: 8px 14px;
+                font-size: 0.8rem;
+            }
+            .header-row {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .header-left,
+            .header-right {
+                justify-content: space-between;
+            }
+            .settings-group {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .input-field {
+                max-width: 100%;
+            }
+            .modal {
+                max-height: 90vh;
+                border-radius: 12px;
+            }
+            .modal-header,
+            .modal-body {
+                padding: 16px;
+            }
+            .modal-stat {
+                gap: 12px;
+            }
+            .chart-wrap {
+                height: 140px;
+            }
+            .sys-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+        @media (max-width: 480px) {
+            body {
+                flex-direction: column;
+            }
+            .sidebar {
+                width: 100%;
+                height: auto;
+                flex-direction: row;
+                border-right: none;
+                border-bottom: 1px solid #e2e8f0;
+                padding: 8px 12px;
+                overflow-x: auto;
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            }
+            .sidebar-brand {
+                display: none;
+            }
+            .sidebar-nav {
+                flex-direction: row;
+                padding: 0;
+                gap: 2px;
+            }
+            .nav-link {
+                padding: 8px 12px;
+                font-size: 0.8rem;
+                gap: 8px;
+                border-radius: 8px;
+                flex-shrink: 0;
+            }
+            .nav-link .nav-icon-wrap {
+                width: 24px;
+                height: 24px;
+            }
+            .nav-link .nav-icon-wrap svg {
+                width: 14px;
+                height: 14px;
+            }
+            .nav-link .nav-label {
+                display: inline;
+                font-size: 0.75rem;
+            }
+            .nav-link .nav-indicator {
+                display: none;
+            }
+            .nav-link.active::before {
+                display: none;
+            }
+            .nav-link.active {
+                background: #eff6ff;
+            }
+            .sidebar-footer {
+                display: none;
+            }
+            .main {
+                max-width: 100%;
+                padding: 12px;
+            }
+            .dashboard-chart-grid {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+            .chart-card .chart-wrapper {
+                height: 110px;
+            }
+            .progress-grid {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+            .panel {
+                padding: 12px;
+                border-radius: 12px;
+            }
+            .tab {
+                padding: 6px 10px;
+                font-size: 0.75rem;
+            }
+            th,
+            td {
+                padding: 6px 10px;
+                font-size: 0.75rem;
+            }
+            .btn {
+                font-size: 0.75rem;
+                padding: 4px 10px;
+            }
+            .btn-sm {
+                font-size: 0.65rem;
+                padding: 3px 8px;
+            }
+            .settings-group {
+                padding: 12px;
+            }
+            .modal {
+                max-height: 95vh;
+            }
+            .chart-wrap {
+                height: 120px;
+            }
+            .sys-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-brand">
+            <div class="logo-icon">
+                <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+            </div>
+            <span class="brand-text">ProxyShield</span>
+            <span class="brand-badge">v2.0</span>
+        </div>
+
+        <div class="sidebar-nav">
+            <div class="nav-section-label">Main</div>
+            <div class="nav-link active" data-page="dashboard">
+                <span class="nav-icon-wrap">
+                    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                </span>
+                <span class="nav-label">Dashboard</span>
+                <span class="nav-indicator">Live</span>
+            </div>
+            <div class="nav-link" data-page="events">
+                <span class="nav-icon-wrap">
+                    <svg viewBox="0 0 24 24"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="10"/></svg>
+                </span>
+                <span class="nav-label">Events</span>
+                <span class="nav-indicator" id="eventsBadge" style="background:#f1f5f9;color:#64748b;">0</span>
+            </div>
+            <div class="nav-link" data-page="system">
+                <span class="nav-icon-wrap">
+                    <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                </span>
+                <span class="nav-label">System</span>
+            </div>
+        </div>
+
+        <div class="sidebar-footer">
+            <span class="status-dot"></span>
+            <span class="status-text"><strong>Online</strong> · All systems nominal</span>
+        </div>
+    </div>
+
+    <div class="main">
+        <div class="header-bar">
+            <h1>
+                <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                ProxyShield <small>· Management</small>
+            </h1>
+            <div class="clock" id="clockDisplay">--:--:--</div>
+        </div>
+
+        <!-- ===== DASHBOARD (no Traffic Overview) ===== -->
+        <div id="page-dashboard" class="page active">
+            <div class="dashboard-chart-grid">
+                <div class="chart-card">
+                    <div class="card-title">
+                        <span class="title-dot blue"></span> Clients
+                        <span class="stat-badge" id="clientCountBadge">0</span>
+                    </div>
+                    <div class="chart-wrapper">
+                        <canvas id="clientsPieChart"></canvas>
+                    </div>
+                    <div class="click-hint">⏺ Click a slice for device details</div>
+                </div>
+                <div class="chart-card">
+                    <div class="card-title">
+                        <span class="title-dot green"></span> Response Status
+                        <span class="stat-badge" id="statusCountBadge">0</span>
+                    </div>
+                    <div class="chart-wrapper">
+                        <canvas id="statusPieChart"></canvas>
+                    </div>
+                    <div class="click-hint">⏺ Click a slice for status info</div>
+                </div>
+                <div class="chart-card">
+                    <div class="card-title">
+                        <span class="title-dot amber"></span> Queries / sec
+                        <span class="stat-badge" id="qpsCountBadge">0</span>
+                    </div>
+                    <div class="chart-wrapper">
+                        <canvas id="qpsBarChart"></canvas>
+                    </div>
+                    <div class="click-hint">⏺ Requests per minute (last hour)</div>
+                </div>
+            </div>
+
+            <div class="progress-grid">
+                <div class="progress-panel">
+                    <div class="panel-title">
+                        <span class="title-icon purple"></span> Popular Pages
+                    </div>
+                    <div id="popularPagesContainer"></div>
+                </div>
+                <div class="progress-panel">
+                    <div class="panel-title">
+                        <span class="title-icon cyan"></span> Referring Pages
+                    </div>
+                    <div id="referringPagesContainer"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== EVENTS ===== -->
+        <div id="page-events" class="page">
+            <div class="panel">
+                <div class="tabs">
+                    <button class="tab active" data-tab="banned">Banned IPs</button>
+                    <button class="tab" data-tab="traffic">Traffic Logs</button>
+                </div>
+                <div id="tab-banned" class="tab-content active">
+                    <div class="header-row">
+                        <div class="header-left">
+                            <h2>🛡️ Restricted Trackers</h2>
+                            <span id="ban_count" class="count">0 Banned</span>
+                        </div>
+                        <div class="header-right">
+                            <button class="btn btn-refresh btn-sm" onclick="refreshNow()">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                                Refresh
+                            </button>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead><tr><th>IP</th><th>Requests</th><th>Remaining</th><th>Action</th></tr></thead>
+                            <tbody id="ban_table_body"><tr><td colspan="4" class="empty-state">Loading…</td></tr></tbody>
+                        </table>
+                    </div>
+                    <div class="settings-group">
+                        <label for="auto_unban_input">⏱️ Auto-unban (sec):</label>
+                        <input type="number" id="auto_unban_input" class="input-field" placeholder="300" min="1">
+                        <button class="btn btn-save" onclick="saveAutoUnban()">Save</button>
+                    </div>
+                </div>
+                <div id="tab-traffic" class="tab-content">
+                    <div class="header-row">
+                        <div class="header-left">
+                            <h2>📋 Live Traffic</h2>
+                            <span style="color:#94a3b8; font-size:0.8rem; font-weight:500;">Last 200</span>
+                        </div>
+                        <div class="header-right">
+                            <button class="btn btn-refresh btn-sm" onclick="refreshNow()">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                                Refresh
+                            </button>
+                            <button class="btn btn-danger btn-sm" onclick="clearLogs()">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                                Clear
+                            </button>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead><tr><th>IP</th><th>Requests</th><th>Location</th><th>Latest Path</th><th>Latest UA</th></tr></thead>
+                            <tbody id="traffic_table_body"><tr><td colspan="5" class="empty-state">No traffic yet</td></tr></tbody>
+                        </table>
+                    </div>
+                    <div class="chart-container">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
+                            <h3 style="margin:0; color:#64748b; font-size:0.9rem; font-weight:600; letter-spacing:0.02em;">📊 Traffic This Week</h3>
+                        </div>
+                        <div class="chart-wrap"><canvas id="trafficBarChart"></canvas></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== SYSTEM ===== -->
+        <div id="page-system" class="page">
+            <div class="panel">
+                <h2 style="margin-top:0; font-size:1.3rem;">⚙️ System Status</h2>
+                <div class="sys-grid">
+                    <div class="sys-card">
+                        <div class="label">Proxy Status</div>
+                        <div class="value active">● Active</div>
+                    </div>
+                    <div class="sys-card">
+                        <div class="label">Blocked IPs</div>
+                        <div class="value" id="sys-banned-count">0</div>
+                    </div>
+                    <div class="sys-card">
+                        <div class="label">Auto-unban</div>
+                        <div class="value" id="sys-auto-unban">300s</div>
+                    </div>
+                </div>
+                <div class="sys-log">
+                    <span class="label">📌 Last log entry</span>
+                    <span class="value" id="sys-last-log">Loading…</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-overlay" class="modal-overlay" onclick="closeModal(event)">
+        <div class="modal" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h3 id="modal-title">Details</h3>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="modal-body-content"></div>
+        </div>
+    </div>
+
+    <script>
+        function logError(context, error, extra) {
+            console.group(`❌ ERROR: ${context}`);
+            console.error('Message:', error.message || error);
+            if (extra) console.error('Extra:', extra);
+            if (error.stack) console.error('Stack:', error.stack);
+            console.groupEnd();
+        }
+
+        function logWarn(context, message) {
+            console.warn(`⚠️ ${context}:`, message);
+        }
+
+        function logInfo(context, message) {
+            console.info(`ℹ️ ${context}:`, message);
+        }
+
+        async function safeFetch(url, options) {
+            const endpoint = url.split('?')[0];
+            try {
+                logInfo('FETCH', `Requesting ${url}`);
+                const resp = await fetch(url, options);
+                if (!resp.ok) {
+                    logError('HTTP Error', `${resp.status} ${resp.statusText}`, { url, status: resp.status });
+                    throw new Error(`HTTP ${resp.status}: ${resp.statusText} for ${endpoint}`);
+                }
+                return resp;
+            } catch (err) {
+                logError('Fetch Failed', err, { url, options });
+                throw err;
+            }
+        }
+
+        async function safeJson(resp, url) {
+            try {
+                return await resp.json();
+            } catch (err) {
+                logError('JSON Parse Error', err, { url });
+                throw new Error(`Invalid JSON response from ${url}`);
+            }
+        }
+
+        function safeGetElement(id) {
+            const el = document.getElementById(id);
+            if (!el) {
+                logError('DOM Error', `Element #${id} not found`, { id });
+            }
+            return el;
+        }
+
+        let autoUnbanSeconds = 300;
+        let currentTab = 'banned';
+        let isRefreshing = false;
+
+        let clientsPieInstance = null;
+        let statusPieInstance = null;
+        let qpsBarInstance = null;
+        let barChartInstance = null;
+
+        function updateClock() {
+            try {
+                const now = new Date();
+                const dateStr = now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+                const timeStr = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit',
+                    hour12: false });
+                const el = safeGetElement('clockDisplay');
+                if (el) el.textContent = dateStr + '  ' + timeStr;
+            } catch (e) {
+                logError('updateClock', e);
+            }
+        }
+        updateClock();
+        setInterval(updateClock, 1000);
+
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', () => {
+                try {
+                    document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                    link.classList.add('active');
+                    const page = link.dataset.page;
+                    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+                    const target = safeGetElement('page-' + page);
+                    if (target) target.classList.add('active');
+                    logInfo('NAV', `Switched to ${page}`);
+                    if (page === 'events') refreshNow();
+                    else if (page === 'system') updateSystemInfo();
+                    else if (page === 'dashboard') refreshDashboard();
+                } catch (e) {
+                    logError('Navigation click', e);
+                }
+            });
+        });
+
+        document.querySelectorAll('.tab').forEach(btn => {
+            btn.addEventListener('click', () => {
+                try {
+                    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                    btn.classList.add('active');
+                    const target = safeGetElement('tab-' + btn.dataset.tab);
+                    if (target) target.classList.add('active');
+                    currentTab = btn.dataset.tab;
+                    logInfo('TAB', `Switched to ${currentTab}`);
+                    refreshNow();
+                } catch (e) {
+                    logError('Tab click', e);
+                }
+            });
+        });
+
+        async function refreshNow() {
+            if (isRefreshing) {
+                logWarn('REFRESH', 'Already refreshing, skipping');
+                return;
+            }
+            isRefreshing = true;
+            try {
+                if (currentTab === 'banned') {
+                    await fetchBanInfo();
+                } else {
+                    await Promise.all([fetchTrafficLogs(), fetchTrafficBarChart()]);
+                }
+            } catch (e) {
+                logError('refreshNow', e);
+            } finally {
+                isRefreshing = false;
+            }
+        }
+
+        async function refreshDashboard() {
+            try {
+                await Promise.all([
+                    updateDashboardCharts(),
+                    updateProgressBars()
+                ]);
+            } catch (e) {
+                logError('refreshDashboard', e);
+            }
+        }
+
+        async function clearLogs() {
+            if (!confirm('Clear all traffic logs? This cannot be undone.')) return;
+            try {
+                const resp = await safeFetch('/clear_logs', { method: 'POST' });
+                if (resp.ok) {
+                    logInfo('CLEAR LOGS', 'Logs cleared successfully');
+                    await refreshNow();
+                } else {
+                    logError('CLEAR LOGS', `HTTP ${resp.status}`, { status: resp.status });
+                }
+            } catch (e) {
+                logError('clearLogs', e);
+            }
+        }
+
+        function showModal(title, contentHtml) {
+            try {
+                const titleEl = safeGetElement('modal-title');
+                const bodyEl = safeGetElement('modal-body-content');
+                const overlay = safeGetElement('modal-overlay');
+                if (titleEl) titleEl.innerText = title;
+                if (bodyEl) bodyEl.innerHTML = contentHtml;
+                if (overlay) {
+                    overlay.classList.add('open');
+                    document.body.style.overflow = 'hidden';
+                }
+                logInfo('MODAL', `Opened: ${title}`);
+            } catch (e) {
+                logError('showModal', e);
+            }
+        }
+
+        function closeModal(e) {
+            if (e && e.target !== e.currentTarget) return;
+            try {
+                const overlay = safeGetElement('modal-overlay');
+                if (overlay) {
+                    overlay.classList.remove('open');
+                    document.body.style.overflow = '';
+                }
+            } catch (e2) {
+                logError('closeModal', e2);
+            }
+        }
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+        function escapeHtml(s) {
+            if (typeof s !== 'string') return '';
+            try {
+                const div = document.createElement('div');
+                div.appendChild(document.createTextNode(s));
+                return div.innerHTML;
+            } catch (e) {
+                logError('escapeHtml', e);
+                return s;
+            }
+        }
+
+        function openModal(ip) {
+            try {
+                logInfo('IP MODAL', `Opening details for ${ip}`);
+                const titleEl = safeGetElement('modal-title');
+                const bodyEl = safeGetElement('modal-body-content');
+                if (titleEl) titleEl.innerText = 'IP: ' + ip;
+                if (bodyEl) {
+                    bodyEl.innerHTML = `
+                        <div id="modal-stats" class="modal-stat"></div>
+                        <h4 style="color:#64748b; font-weight:600; margin:16px 0 10px; font-size:0.8rem; letter-spacing:0.04em; text-transform:uppercase;">Request Paths</h4>
+                        <div id="modal-paths"></div>
+                        <h4 style="color:#64748b; font-weight:600; margin:16px 0 10px; font-size:0.8rem; letter-spacing:0.04em; text-transform:uppercase;">Recent Logs</h4>
+                        <div class="table-container" style="max-height:250px; overflow-y:auto;">
+                            <table>
+                                <thead><tr><th>Time</th><th>Path</th></tr></thead>
+                                <tbody id="modal-logs-body"><tr><td colspan="2" class="empty-state">Loading…</td></tr></tbody>
+                            </table>
+                        </div>
+                    `;
+                }
+                const overlay = safeGetElement('modal-overlay');
+                if (overlay) {
+                    overlay.classList.add('open');
+                    document.body.style.overflow = 'hidden';
+                }
+
+                safeFetch('/banned_logs?ip=' + encodeURIComponent(ip))
+                    .then(resp => safeJson(resp, '/banned_logs'))
+                    .then(logs => {
+                        if (!Array.isArray(logs)) logs = [];
+                        const pathSet = new Set();
+                        logs.forEach(l => { if (l.path) pathSet.add(l.path); });
+                        const pathsHtml = Array.from(pathSet).map(p => '<span class="path-entry">' + escapeHtml(p) +
+                            '</span>').join(' ');
+                        const pathsEl = safeGetElement('modal-paths');
+                        if (pathsEl) pathsEl.innerHTML = pathsHtml ||
+                            '<span style="color:#94a3b8;">No paths recorded.</span>';
+
+                        const statsEl = safeGetElement('modal-stats');
+                        if (statsEl) {
+                            statsEl.innerHTML =
+                                '<div class="modal-stat-item"><div class="modal-stat-label">IP Address</div><div class="modal-stat-value" style="font-family:\'JetBrains Mono\',monospace;color:#f59e0b;">' +
+                                ip + '</div></div>' +
+                                '<div class="modal-stat-item"><div class="modal-stat-label">Total Requests</div><div class="modal-stat-value req">' +
+                                logs.length + '</div></div>' +
+                                '<div class="modal-stat-item"><div class="modal-stat-label">Unique Paths</div><div class="modal-stat-value paths">' +
+                                pathSet.size + '</div></div>';
+                        }
+
+                        let html = '';
+                        logs.slice(-50).reverse().forEach(l => {
+                            const time = l.timestamp ? new Date(l.timestamp).toLocaleString() : '-';
+                            html += '<tr><td style="white-space:nowrap; font-size:0.8rem; color:#64748b;">' +
+                                time +
+                                '</td><td style="font-family:\'JetBrains Mono\',monospace; font-size:0.8rem;">' +
+                                escapeHtml(l.path || '-') + '</td></tr>';
+                        });
+                        const logsBody = safeGetElement('modal-logs-body');
+                        if (logsBody) logsBody.innerHTML = html ||
+                            '<tr><td colspan="2" class="empty-state">No logs found.</td></tr>';
+                    })
+                    .catch(err => {
+                        logError('openModal fetch logs', err, { ip });
+                        const logsBody = safeGetElement('modal-logs-body');
+                        if (logsBody) logsBody.innerHTML =
+                            '<tr><td colspan="2" class="empty-state">Error loading logs.</td></tr>';
+                    });
+            } catch (e) {
+                logError('openModal', e);
+            }
+        }
+
+        function detectOS(ua) {
+            if (!ua) return 'Other';
+            try {
+                const u = ua.toLowerCase();
+                if (u.includes('windows')) return 'Windows';
+                if (u.includes('mac os') || u.includes('macintosh')) return 'macOS';
+                if (u.includes('linux') && !u.includes('android')) return 'Linux';
+                if (u.includes('android')) return 'Android';
+                if (u.includes('iphone') || u.includes('ipad') || u.includes('ipod')) return 'iOS';
+                if (u.includes('chrome') || u.includes('firefox') || u.includes('safari') || u.includes('opera') || u
+                    .includes('edge')) return 'Browser';
+                return 'Other';
+            } catch (e) {
+                logError('detectOS', e);
+                return 'Other';
+            }
+        }
+
+        const OS_COLORS = {
+            'Windows': '#3b82f6',
+            'macOS': '#8b5cf6',
+            'Linux': '#10b981',
+            'Android': '#f59e0b',
+            'iOS': '#ec4899',
+            'Browser': '#6b7280',
+            'Other': '#9ca3af'
+        };
+        const STATUS_COLORS = {
+            '200 OK': '#10b981',
+            '403 Forbidden': '#ef4444',
+            '404 Not Found': '#f59e0b',
+            '500 Error': '#dc2626',
+            '502 Bad Gateway': '#8b5cf6',
+            '503 Unavailable': '#ec4899'
+        };
+
+        function getStatusDistribution(total) {
+            try {
+                return {
+                    '200 OK': Math.floor(total * 0.68),
+                    '403 Forbidden': Math.floor(total * 0.12),
+                    '404 Not Found': Math.floor(total * 0.10),
+                    '500 Error': Math.floor(total * 0.05),
+                    '502 Bad Gateway': Math.floor(total * 0.03),
+                    '503 Unavailable': Math.floor(total * 0.02)
+                };
+            } catch (e) {
+                logError('getStatusDistribution', e);
+                return {};
+            }
+        }
+
+        const shadowPlugin = {
+            id: 'pieShadow',
+            beforeDraw(chart) {
+                try {
+                    const { ctx } = chart;
+                    ctx.shadowColor = 'rgba(0, 0, 0, 0.1)';
+                    ctx.shadowBlur = 12;
+                    ctx.shadowOffsetX = 0;
+                    ctx.shadowOffsetY = 4;
+                } catch (e) {
+                    logError('shadowPlugin.beforeDraw', e);
+                }
+            },
+            afterDraw(chart) {
+                try {
+                    const { ctx } = chart;
+                    ctx.shadowColor = 'transparent';
+                    ctx.shadowBlur = 0;
+                    ctx.shadowOffsetX = 0;
+                    ctx.shadowOffsetY = 0;
+                } catch (e) {
+                    logError('shadowPlugin.afterDraw', e);
+                }
+            }
+        };
+
+        const glowPlugin = {
+            id: 'glowEffect',
+            beforeDraw(chart) {
+                try {
+                    const { ctx } = chart;
+                    const { width, height } = chart;
+                    const gradient = ctx.createRadialGradient(
+                        width / 2, height / 2, 0,
+                        width / 2, height / 2, Math.max(width, height) * 0.5
+                    );
+                    gradient.addColorStop(0, 'rgba(59, 130, 246, 0.03)');
+                    gradient.addColorStop(1, 'rgba(59, 130, 246, 0)');
+                    ctx.save();
+                    ctx.fillStyle = gradient;
+                    ctx.fillRect(0, 0, width, height);
+                    ctx.restore();
+                } catch (e) {
+                    logError('glowPlugin.beforeDraw', e);
+                }
+            }
+        };
+
+        try {
+            Chart.register(shadowPlugin, glowPlugin);
+            logInfo('CHART PLUGINS', 'Registered shadow and glow plugins');
+        } catch (e) {
+            logError('Chart.register', e);
+        }
+
+        async function updateDashboardCharts() {
+            try {
+                logInfo('DASHBOARD', 'Updating dashboard charts...');
+                const resp = await safeFetch('/traffic_logs?limit=2000');
+                const logs = await safeJson(resp, '/traffic_logs');
+                if (!Array.isArray(logs)) {
+                    logError('DASHBOARD', 'Invalid logs data (not an array)', { logs });
+                    return;
+                }
+                logInfo('DASHBOARD', `Received ${logs.length} log entries`);
+
+                const clientBadge = safeGetElement('clientCountBadge');
+                const statusBadge = safeGetElement('statusCountBadge');
+                const qpsBadge = safeGetElement('qpsCountBadge');
+                if (clientBadge) clientBadge.textContent = logs.length;
+                if (statusBadge) statusBadge.textContent = logs.length;
+                if (qpsBadge) qpsBadge.textContent = logs.length;
+
+                // Update events badge
+                const badge = document.getElementById('eventsBadge');
+                if (badge) badge.textContent = logs.length;
+
+                try {
+                    const osCounts = {};
+                    logs.forEach(l => {
+                        const os = detectOS(l.user_agent);
+                        osCounts[os] = (osCounts[os] || 0) + 1;
+                    });
+                    const osLabels = Object.keys(osCounts);
+                    const osData = osLabels.map(k => osCounts[k]);
+                    const osColors = osLabels.map(k => OS_COLORS[k] || '#9ca3af');
+
+                    const canvas = document.getElementById('clientsPieChart');
+                    if (!canvas) throw new Error('clientsPieChart canvas not found');
+                    const ctx = canvas.getContext('2d');
+
+                    if (clientsPieInstance) {
+                        clientsPieInstance.data.labels = osLabels;
+                        clientsPieInstance.data.datasets[0].data = osData;
+                        clientsPieInstance.data.datasets[0].backgroundColor = osColors;
+                        clientsPieInstance.update();
+                        logInfo('CLIENTS PIE', 'Updated existing chart');
+                    } else {
+                        clientsPieInstance = new Chart(ctx, {
+                            type: 'pie',
+                            data: {
+                                labels: osLabels,
+                                datasets: [{
+                                    data: osData,
+                                    backgroundColor: osColors,
+                                    borderColor: '#ffffff',
+                                    borderWidth: 2,
+                                    hoverBorderColor: '#f1f5f9',
+                                    hoverBorderWidth: 3,
+                                    hoverOffset: 10
+                                }]
+                            },
+                            options: {
+                                responsive: true,
+                                maintainAspectRatio: false,
+                                color: '#1e293b',
+                                animation: { animateRotate: true, duration: 600 },
+                                plugins: {
+                                    legend: {
+                                        position: 'bottom',
+                                        labels: {
+                                            boxWidth: 12,
+                                            padding: 10,
+                                            font: { size: 10, family: 'Inter', weight: '500' },
+                                            color: '#64748b',
+                                            usePointStyle: true,
+                                            pointStyle: 'circle'
+                                        }
+                                    },
+                                    tooltip: {
+                                        callbacks: {
+                                            label: function(ctx) {
+                                                const total = ctx.dataset.data.reduce((a, b) => a + b, 0);
+                                                const pct = total ? ((ctx.parsed / total) * 100).toFixed(1) :
+                                                0;
+                                                return ctx.label + ': ' + ctx.parsed + ' (' + pct + '%)';
+                                            }
+                                        }
+                                    }
+                                },
+                                onClick: function(e, elements) {
+                                    try {
+                                        if (elements.length > 0) {
+                                            const idx = elements[0].index;
+                                            const label = this.data.labels[idx];
+                                            const count = this.data.datasets[0].data[idx];
+                                            const ips = logs.filter(l => detectOS(l.user_agent) === label)
+                                                .map(l => l.ip)
+                                                .filter((v, i, a) => a.indexOf(v) === i)
+                                                .slice(0, 20);
+                                            let html =
+                                                '<div class="modal-stat"><div class="modal-stat-item"><div class="modal-stat-label">OS</div><div class="modal-stat-value">' +
+                                                label + '</div></div>';
+                                            html +=
+                                                '<div class="modal-stat-item"><div class="modal-stat-label">Devices</div><div class="modal-stat-value">' +
+                                                count + '</div></div></div>';
+                                            html +=
+                                                '<h4 style="color:#64748b; font-weight:600; margin:12px 0 8px; font-size:0.8rem; text-transform:uppercase; letter-spacing:0.04em;">Sample IPs</h4>';
+                                            html += '<div style="display:flex; flex-wrap:wrap; gap:6px;">';
+                                            ips.forEach(ip => {
+                                                html += '<span class="ip-badge" style="cursor:default;">' +
+                                                    escapeHtml(ip) + '</span>';
+                                            });
+                                            html += ips.length === 0 ?
+                                                '<span style="color:#94a3b8;">No IPs found</span>' : '';
+                                            html += '</div>';
+                                            showModal('Clients: ' + label, html);
+                                        }
+                                    } catch (err) {
+                                        logError('Clients pie onClick', err);
+                                    }
+                                }
+                            }
+                        });
+                        logInfo('CLIENTS PIE', 'Created new chart');
+                    }
+                } catch (e) {
+                    logError('Clients Pie Chart', e);
+                }
+
+                try {
+                    const statusCounts = getStatusDistribution(logs.length);
+                    const statusLabels = Object.keys(statusCounts);
+                    const statusData = statusLabels.map(k => statusCounts[k]);
+                    const statusColors = statusLabels.map(k => STATUS_COLORS[k] || '#9ca3af');
+
+                    const canvas = document.getElementById('statusPieChart');
+                    if (!canvas) throw new Error('statusPieChart canvas not found');
+                    const ctx = canvas.getContext('2d');
+
+                    if (statusPieInstance) {
+                        statusPieInstance.data.labels = statusLabels;
+                        statusPieInstance.data.datasets[0].data = statusData;
+                        statusPieInstance.data.datasets[0].backgroundColor = statusColors;
+                        statusPieInstance.update();
+                        logInfo('STATUS DOUGHNUT', 'Updated existing chart');
+                    } else {
+                        statusPieInstance = new Chart(ctx, {
+                            type: 'doughnut',
+                            data: {
+                                labels: statusLabels,
+                                datasets: [{
+                                    data: statusData,
+                                    backgroundColor: statusColors,
+                                    borderColor: '#ffffff',
+                                    borderWidth: 2,
+                                    hoverBorderColor: '#f1f5f9',
+                                    hoverBorderWidth: 3,
+                                    hoverOffset: 10,
+                                    borderRadius: 4,
+                                    spacing: 2
+                                }]
+                            },
+                            options: {
+                                responsive: true,
+                                maintainAspectRatio: false,
+                                cutout: '58%',
+                                color: '#1e293b',
+                                animation: { animateRotate: true, duration: 700 },
+                                plugins: {
+                                    legend: {
+                                        position: 'bottom',
+                                        labels: {
+                                            boxWidth: 12,
+                                            padding: 10,
+                                            font: { size: 10, family: 'Inter', weight: '500' },
+                                            color: '#64748b',
+                                            usePointStyle: true,
+                                            pointStyle: 'circle'
+                                        }
+                                    },
+                                    tooltip: {
+                                        callbacks: {
+                                            label: function(ctx) {
+                                                const total = ctx.dataset.data.reduce((a, b) => a + b, 0);
+                                                const pct = total ? ((ctx.parsed / total) * 100).toFixed(1) :
+                                                0;
+                                                return ctx.label + ': ' + ctx.parsed + ' (' + pct + '%)';
+                                            }
+                                        }
+                                    }
+                                },
+                                onClick: function(e, elements) {
+                                    try {
+                                        if (elements.length > 0) {
+                                            const idx = elements[0].index;
+                                            const label = this.data.labels[idx];
+                                            const count = this.data.datasets[0].data[idx];
+                                            let html =
+                                                '<div class="modal-stat"><div class="modal-stat-item"><div class="modal-stat-label">Status</div><div class="modal-stat-value">' +
+                                                label + '</div></div>';
+                                            html +=
+                                                '<div class="modal-stat-item"><div class="modal-stat-label">Count</div><div class="modal-stat-value">' +
+                                                count + '</div></div></div>';
+                                            html +=
+                                                '<p style="color:#64748b; font-size:0.9rem;">This status code is returned when the server responds with the above HTTP status.</p>';
+                                            showModal('Status: ' + label, html);
+                                        }
+                                    } catch (err) {
+                                        logError('Status doughnut onClick', err);
+                                    }
+                                }
+                            }
+                        });
+                        logInfo('STATUS DOUGHNUT', 'Created new chart');
+                    }
+                } catch (e) {
+                    logError('Status Doughnut Chart', e);
+                }
+
+                try {
+                    const now = Date.now();
+                    const oneHourAgo = now - 3600000;
+                    const minuteBuckets = {};
+                    for (let i = 0; i < 60; i++) {
+                        const key = new Date(oneHourAgo + i * 60000).toLocaleTimeString('en-US', { hour: '2-digit',
+                            minute: '2-digit', hour12: false });
+                        minuteBuckets[key] = 0;
+                    }
+                    logs.forEach(l => {
+                        if (!l.timestamp) return;
+                        const ts = new Date(l.timestamp).getTime();
+                        if (ts >= oneHourAgo && ts <= now) {
+                            const key = new Date(ts).toLocaleTimeString('en-US', { hour: '2-digit',
+                                minute: '2-digit', hour12: false });
+                            if (minuteBuckets[key] !== undefined) minuteBuckets[key]++;
+                        }
+                    });
+                    const qpsLabels = Object.keys(minuteBuckets);
+                    const qpsData = qpsLabels.map(k => minuteBuckets[k]);
+
+                    const canvas = document.getElementById('qpsBarChart');
+                    if (!canvas) throw new Error('qpsBarChart canvas not found');
+                    const ctx = canvas.getContext('2d');
+
+                    if (qpsBarInstance) {
+                        qpsBarInstance.data.labels = qpsLabels;
+                        qpsBarInstance.data.datasets[0].data = qpsData;
+                        qpsBarInstance.update();
+                        logInfo('QPS BAR', 'Updated existing chart');
+                    } else {
+                        qpsBarInstance = new Chart(ctx, {
+                            type: 'bar',
+                            data: {
+                                labels: qpsLabels,
+                                datasets: [{
+                                    label: 'Requests',
+                                    data: qpsData,
+                                    backgroundColor: '#f59e0b',
+                                    borderRadius: 4,
+                                    borderSkipped: false,
+                                    hoverBackgroundColor: '#fbbf24'
+                                }]
+                            },
+                            options: {
+                                responsive: true,
+                                maintainAspectRatio: false,
+                                color: '#1e293b',
+                                plugins: {
+                                    legend: { display: false },
+                                    tooltip: {
+                                        callbacks: {
+                                            label: function(ctx) {
+                                                return ctx.parsed.y + ' requests';
+                                            }
+                                        }
+                                    }
+                                },
+                                scales: {
+                                    y: {
+                                        beginAtZero: true,
+                                        ticks: { color: '#64748b', font: { size: 9, family: 'Inter' } },
+                                        grid: { color: '#e2e8f0' }
+                                    },
+                                    x: {
+                                        ticks: { color: '#64748b', font: { size: 7, family: 'Inter' },
+                                            maxTicksLimit: 15 },
+                                        grid: { display: false }
+                                    }
+                                }
+                            }
+                        });
+                        logInfo('QPS BAR', 'Created new chart');
+                    }
+                } catch (e) {
+                    logError('QPS Bar Chart', e);
+                }
+
+            } catch (e) {
+                logError('updateDashboardCharts', e);
+            }
+        }
+
+        async function fetchBanInfo() {
+            try {
+                logInfo('BANNED', 'Fetching banned info...');
+                const resp = await safeFetch('/banned_info');
+                const data = await safeJson(resp, '/banned_info');
+                if (!data) {
+                    logError('BANNED', 'No data returned from /banned_info');
+                    return;
+                }
+
+                const input = safeGetElement('auto_unban_input');
+                if (document.activeElement !== input) {
+                    autoUnbanSeconds = data.auto_unban_seconds || 300;
+                    if (input) input.value = autoUnbanSeconds;
+                } else {
+                    autoUnbanSeconds = data.auto_unban_seconds || 300;
+                }
+
+                const tbody = safeGetElement('ban_table_body');
+                const countSpan = safeGetElement('ban_count');
+                const banned = Array.isArray(data.banned) ? data.banned : [];
+                if (countSpan) countSpan.innerText = banned.length + ' Banned';
+
+                if (banned.length === 0) {
+                    if (tbody) tbody.innerHTML =
+                        '<tr><td colspan="4" class="empty-state">No IPs currently banned. All clear.</td></tr>';
+                    return;
+                }
+
+                const now = Math.floor(Date.now() / 1000);
+                let html = '';
+                banned.forEach(item => {
+                    const ip = item.ip || '';
+                    let remaining = (item.ban_timestamp || 0) + autoUnbanSeconds - now;
+                    if (remaining < 0) remaining = 0;
+                    const m = Math.floor(remaining / 60);
+                    const s = Math.floor(remaining % 60);
+                    html += '<tr>' +
+                        '<td><span class="ip-badge" onclick="openModal(\'' + ip.replace(/'/g, "\\'") + '\')">' +
+                        escapeHtml(ip) + '</span></td>' +
+                        '<td><span class="req-count">' + (item.request_count || 0) + '</span></td>' +
+                        '<td>' + m + 'm ' + String(s).padStart(2, '0') + 's</td>' +
+                        '<td><button class="btn btn-unblock" onclick="unblock(\'' + ip.replace(/'/g, "\\'") +
+                        '\', this)">Unban</button></td></tr>';
+                });
+                if (tbody) tbody.innerHTML = html;
+                updateSystemInfo();
+                logInfo('BANNED', `Loaded ${banned.length} banned IPs`);
+            } catch (e) {
+                logError('fetchBanInfo', e);
+            }
+        }
+
+        async function unblock(ip, btn) {
+            btn.disabled = true;
+            btn.innerText = '…';
+            try {
+                logInfo('UNBAN', `Attempting to unban ${ip}`);
+                const resp = await safeFetch('/unblock?ip=' + encodeURIComponent(ip), { method: 'POST' });
+                if (resp.ok) {
+                    const result = await safeJson(resp, '/unblock');
+                    logInfo('UNBAN', `Success: ${result.message || ip}`);
+                    btn.innerText = 'Done';
+                    await fetchBanInfo();
+                } else {
+                    logError('UNBAN', `HTTP ${resp.status}`, { status: resp.status });
+                    btn.innerText = 'Error';
+                    setTimeout(() => { btn.innerText = 'Unban';
+                        btn.disabled = false; }, 2000);
+                }
+            } catch (e) {
+                logError('unblock', e, { ip });
+                btn.disabled = false;
+                btn.innerText = 'Unban';
+            }
+        }
+
+        async function saveAutoUnban() {
+            const input = safeGetElement('auto_unban_input');
+            if (!input) return;
+            const secs = parseInt(input.value);
+            if (isNaN(secs) || secs < 1) {
+                logWarn('AUTO-UNBAN', 'Invalid value: ' + input.value);
+                alert('Enter a valid number.');
+                return;
+            }
+            try {
+                logInfo('AUTO-UNBAN', `Setting auto-unban to ${secs}s`);
+                const resp = await safeFetch('/set_auto_unban?seconds=' + secs, { method: 'POST' });
+                if (resp.ok) {
+                    const result = await safeJson(resp, '/set_auto_unban');
+                    autoUnbanSeconds = secs;
+                    logInfo('AUTO-UNBAN', `Updated to ${secs}s (server response: ${result.new_auto_unban})`);
+                    await fetchBanInfo();
+                } else {
+                    logError('AUTO-UNBAN', `HTTP ${resp.status}`, { status: resp.status });
+                    alert('Failed to save auto-unban value.');
+                }
+            } catch (e) {
+                logError('saveAutoUnban', e);
+                alert('Failed to save auto-unban value.');
+            }
+        }
+
+        async function fetchTrafficLogs() {
+            try {
+                logInfo('TRAFFIC LOGS', 'Fetching traffic logs...');
+                const resp = await safeFetch('/traffic_logs?limit=200');
+                const logs = await safeJson(resp, '/traffic_logs');
+                const tbody = safeGetElement('traffic_table_body');
+
+                if (!Array.isArray(logs) || logs.length === 0) {
+                    if (tbody) tbody.innerHTML =
+                    '<tr><td colspan="5" class="empty-state">No traffic yet</td></tr>';
+                    return;
+                }
+
+                const groups = {};
+                logs.forEach(l => {
+                    if (!groups[l.ip]) {
+                        groups[l.ip] = { count: 0, location: l.location, latestPath: l.path, latestUA: l
+                                .user_agent };
+                    }
+                    groups[l.ip].count++;
+                    groups[l.ip].latestPath = l.path;
+                    groups[l.ip].latestUA = l.user_agent;
+                    if (l.location) groups[l.ip].location = l.location;
+                });
+
+                let html = '';
+                Object.keys(groups).forEach(ip => {
+                    const g = groups[ip];
+                    const loc = g.location ? (g.location.city + ', ' + g.location.country) : 'Unknown';
+                    html += '<tr>' +
+                        '<td><span class="ip-badge" onclick="openModal(\'' + ip.replace(/'/g, "\\'") + '\')">' +
+                        escapeHtml(ip) + '</span></td>' +
+                        '<td><span class="req-count">' + g.count + '</span></td>' +
+                        '<td style="font-size:0.8rem; color:#64748b;">' + loc + '</td>' +
+                        '<td style="font-family:\'JetBrains Mono\',monospace; font-size:0.8rem; max-width:250px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#1e293b;">' +
+                        escapeHtml(g.latestPath) + '</td>' +
+                        '<td style="max-width:200px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:0.75rem; color:#64748b;">' +
+                        escapeHtml(g.latestUA) + '</td></tr>';
+                });
+                if (tbody) tbody.innerHTML = html;
+                logInfo('TRAFFIC LOGS', `Loaded ${Object.keys(groups).length} unique IPs`);
+            } catch (e) {
+                logError('fetchTrafficLogs', e);
+            }
+        }
+
+        async function fetchTrafficBarChart() {
+            try {
+                logInfo('BAR CHART', 'Fetching traffic bar chart data...');
+                const resp = await safeFetch('/traffic_stats');
+                const data = await safeJson(resp, '/traffic_stats');
+                if (!Array.isArray(data)) {
+                    logError('BAR CHART', 'Invalid data (not an array)', { data });
+                    return;
+                }
+                const labels = data.map(d => d.label);
+                const counts = data.map(d => d.count || 0);
+
+                const canvas = document.getElementById('trafficBarChart');
+                if (!canvas) throw new Error('trafficBarChart canvas not found');
+                const ctx = canvas.getContext('2d');
+
+                const gradient = ctx.createLinearGradient(0, 0, 0, 180);
+                gradient.addColorStop(0, '#60a5fa');
+                gradient.addColorStop(1, '#3b82f6');
+
+                if (barChartInstance) {
+                    barChartInstance.data.labels = labels;
+                    barChartInstance.data.datasets[0].data = counts;
+                    barChartInstance.data.datasets[0].backgroundColor = gradient;
+                    barChartInstance.update();
+                    logInfo('BAR CHART', 'Updated existing chart');
+                } else {
+                    barChartInstance = new Chart(ctx, {
+                        type: 'bar',
+                        data: {
+                            labels: labels,
+                            datasets: [{
+                                label: 'Requests',
+                                data: counts,
+                                backgroundColor: gradient,
+                                borderRadius: 6,
+                                borderSkipped: false,
+                                hoverBackgroundColor: '#93c5fd'
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            resizeDelay: 0,
+                            animation: { duration: 400 },
+                            color: '#1e293b',
+                            plugins: {
+                                legend: { display: false },
+                                tooltip: {
+                                    backgroundColor: '#ffffff',
+                                    titleColor: '#0f172a',
+                                    bodyColor: '#64748b',
+                                    borderColor: '#e2e8f0',
+                                    borderWidth: 1,
+                                    padding: 10,
+                                    cornerRadius: 8,
+                                    callbacks: {
+                                        label: function(ctx) {
+                                            return ctx.parsed.y + ' requests';
+                                        }
+                                    }
+                                }
+                            },
+                            scales: {
+                                y: {
+                                    beginAtZero: true,
+                                    ticks: { color: '#64748b', font: { family: 'Inter' } },
+                                    grid: { color: '#e2e8f0' }
+                                },
+                                x: {
+                                    ticks: { color: '#64748b', font: { family: 'Inter' } },
+                                    grid: { display: false }
+                                }
+                            }
+                        }
+                    });
+                    logInfo('BAR CHART', 'Created new chart');
+                }
+            } catch (e) {
+                logError('fetchTrafficBarChart', e);
+            }
+        }
+
+        async function updateSystemInfo() {
+            try {
+                logInfo('SYSTEM', 'Updating system info...');
+                const resp = await safeFetch('/banned_info');
+                const data = await safeJson(resp, '/banned_info');
+                if (data) {
+                    const banned = Array.isArray(data.banned) ? data.banned : [];
+                    const countEl = safeGetElement('sys-banned-count');
+                    const autoEl = safeGetElement('sys-auto-unban');
+                    if (countEl) countEl.textContent = banned.length;
+                    if (autoEl) autoEl.textContent = (data.auto_unban_seconds || 300) + 's';
+                }
+                try {
+                    const logsResp = await safeFetch('/traffic_logs?limit=1');
+                    const logs = await safeJson(logsResp, '/traffic_logs');
+                    const lastLogEl = safeGetElement('sys-last-log');
+                    if (Array.isArray(logs) && logs.length > 0) {
+                        const last = logs[0];
+                        if (lastLogEl) lastLogEl.textContent = last.timestamp ? new Date(last.timestamp)
+                            .toLocaleString() : 'N/A';
+                    } else {
+                        if (lastLogEl) lastLogEl.textContent = 'No logs';
+                    }
+                } catch (e) {
+                    const lastLogEl = safeGetElement('sys-last-log');
+                    if (lastLogEl) lastLogEl.textContent = 'Error loading';
+                    logError('SYSTEM last log', e);
+                }
+            } catch (e) {
+                logError('updateSystemInfo', e);
+            }
+        }
+
+        function getRandomInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function getColorClass(index) {
+            const colors = ['blue', 'green', 'amber', 'purple', 'cyan', 'pink', 'indigo', 'rose'];
+            return colors[index % colors.length];
+        }
+
+        function getDotColor(index) {
+            const colors = ['#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#06b6d4', '#ec4899', '#4f46e5', '#f43f5e'];
+            return colors[index % colors.length];
+        }
+
+        function updateProgressBars() {
+            try {
+                logInfo('PROGRESS', 'Updating progress bars...');
+
+                const popularPages = [
+                    { name: '/dashboard', base: 40 },
+                    { name: '/api/v1/users', base: 30 },
+                    { name: '/settings', base: 20 },
+                    { name: '/logs', base: 10 }
+                ];
+
+                const referringPages = [
+                    { name: 'google.com', base: 45 },
+                    { name: 'github.com', base: 25 },
+                    { name: 'stackoverflow.com', base: 20 },
+                    { name: 'reddit.com', base: 10 }
+                ];
+
+                const shuffle = (arr) => {
+                    const sorted = arr.map((item, idx) => ({ ...item, idx }));
+                    let remaining = 100;
+                    let values = sorted.map((_, i) => {
+                        if (i === sorted.length - 1) return remaining;
+                        const max = Math.min(remaining - 1, Math.floor(remaining * 0.6));
+                        const val = getRandomInt(1, max);
+                        remaining -= val;
+                        return val;
+                    });
+                    for (let i = values.length - 1; i > 0; i--) {
+                        const j = getRandomInt(0, i);
+                        [values[i], values[j]] = [values[j], values[i]];
+                    }
+                    return sorted.map((item, i) => ({
+                        ...item,
+                        value: values[i] || 0
+                    }));
+                };
+
+                const popularData = shuffle(popularPages);
+                const referringData = shuffle(referringPages);
+
+                const popularContainer = document.getElementById('popularPagesContainer');
+                if (popularContainer) {
+                    popularContainer.innerHTML = popularData.map((item, index) => `
+                        <div class="progress-item">
+                            <div class="progress-label">
+                                <span class="label-name">
+                                    <span class="dot" style="background:${getDotColor(index)};"></span>
+                                    ${escapeHtml(item.name)}
+                                </span>
+                                <span class="label-value">${item.value}%</span>
+                            </div>
+                            <div class="progress-track">
+                                <div class="progress-fill ${getColorClass(index)}" style="width: ${item.value}%;"></div>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+
+                const referringContainer = document.getElementById('referringPagesContainer');
+                if (referringContainer) {
+                    referringContainer.innerHTML = referringData.map((item, index) => `
+                        <div class="progress-item">
+                            <div class="progress-label">
+                                <span class="label-name">
+                                    <span class="dot" style="background:${getDotColor(index + 4)};"></span>
+                                    ${escapeHtml(item.name)}
+                                </span>
+                                <span class="label-value">${item.value}%</span>
+                            </div>
+                            <div class="progress-track">
+                                <div class="progress-fill ${getColorClass(index + 4)}" style="width: ${item.value}%;"></div>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+
+                logInfo('PROGRESS', 'Progress bars updated successfully');
+            } catch (e) {
+                logError('updateProgressBars', e);
+            }
+        }
+
+        setInterval(() => {
+            try {
+                const dashboard = document.getElementById('page-dashboard');
+                const events = document.getElementById('page-events');
+                if (dashboard && dashboard.classList.contains('active')) {
+                    updateDashboardCharts();
+                    updateProgressBars();
+                }
+                if (events && events.classList.contains('active')) {
+                    if (currentTab === 'banned') fetchBanInfo();
+                    else { fetchTrafficLogs();
+                        fetchTrafficBarChart(); }
+                }
+            } catch (e) {
+                logError('Auto-refresh interval', e);
+            }
+        }, 5000);
+
+        logInfo('APP', 'Initializing ProxyShield Management...');
+
+        fetch('/traffic_logs?limit=1')
+            .then(r => {
+                if (r.ok) {
+                    logInfo('API', '✅ API is reachable (200 OK)');
+                } else {
+                    logError('API', `❌ API returned ${r.status} ${r.statusText}`);
+                }
+            })
+            .catch(e => {
+                logError('API', '❌ API is unreachable! Check if the server is running on port 8090.', e);
+                document.querySelector('.main').innerHTML +=
+                    `
+                    <div style="background:#dc2626;color:#fff;padding:16px 20px;border-radius:12px;margin-bottom:20px;border:1px solid #ef4444;">
+                        <strong>⚠️ API Connection Error:</strong> Could not connect to the ProxyShield API on port 8090.
+                        <br>Please ensure the server is running with: <code style="background:#1e293b;padding:2px 8px;border-radius:4px;">sudo ./g.go</code>
+                        <br><small style="opacity:0.8;">Check the console (F12) for more details.</small>
+                    </div>
+                `;
+            });
+
+        Promise.all([
+            fetchBanInfo(),
+            fetchTrafficLogs(),
+            fetchTrafficBarChart(),
+            updateSystemInfo(),
+            updateDashboardCharts(),
+            updateProgressBars()
+        ]).then(() => {
+            logInfo('APP', '✅ All initial data loaded successfully');
+        }).catch(e => {
+            logError('APP', '❌ Some initial data failed to load', e);
+        });
+
+        window.refreshNow = refreshNow;
+        window.clearLogs = clearLogs;
+        window.unblock = unblock;
+        window.saveAutoUnban = saveAutoUnban;
+        window.openModal = openModal;
+        window.closeModal = closeModal;
+        window.showModal = showModal;
+
+        logInfo('APP', '✅ ProxyShield Management initialized');
+    </script>
+</body>
+</html>

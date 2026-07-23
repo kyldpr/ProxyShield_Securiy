@@ -1683,30 +1683,48 @@
             'Browser': '#6b7280',
             'Other': '#9ca3af'
         };
+
+        // ---------- UPDATED STATUS COLORS (numeric) ----------
         const STATUS_COLORS = {
-            '200 OK': '#10b981',
-            '403 Forbidden': '#ef4444',
-            '404 Not Found': '#f59e0b',
-            '500 Error': '#dc2626',
-            '502 Bad Gateway': '#8b5cf6',
-            '503 Unavailable': '#ec4899'
+            200: '#10b981',
+            201: '#34d399',
+            204: '#6b7280',
+            301: '#f59e0b',
+            302: '#fbbf24',
+            304: '#9ca3af',
+            400: '#ef4444',
+            401: '#f43f5e',
+            403: '#dc2626',
+            404: '#f59e0b',
+            405: '#f97316',
+            429: '#8b5cf6',
+            500: '#dc2626',
+            502: '#8b5cf6',
+            503: '#ec4899',
+            504: '#f472b6'
         };
 
-        function getStatusDistribution(total) {
-            try {
-                return {
-                    '200 OK': Math.floor(total * 0.68),
-                    '403 Forbidden': Math.floor(total * 0.12),
-                    '404 Not Found': Math.floor(total * 0.10),
-                    '500 Error': Math.floor(total * 0.05),
-                    '502 Bad Gateway': Math.floor(total * 0.03),
-                    '503 Unavailable': Math.floor(total * 0.02)
-                };
-            } catch (e) {
-                logError('getStatusDistribution', e);
-                return {};
-            }
-        }
+        // ---------- ADDED httpStatusText ----------
+        const httpStatusText = {
+            200: 'OK',
+            201: 'Created',
+            204: 'No Content',
+            301: 'Moved Permanently',
+            302: 'Found',
+            304: 'Not Modified',
+            400: 'Bad Request',
+            401: 'Unauthorized',
+            403: 'Forbidden',
+            404: 'Not Found',
+            405: 'Method Not Allowed',
+            429: 'Too Many Requests',
+            500: 'Internal Server Error',
+            502: 'Bad Gateway',
+            503: 'Service Unavailable',
+            504: 'Gateway Timeout'
+        };
+
+        // ---------- OLD dummy getStatusDistribution REMOVED ----------
 
         const shadowPlugin = {
             id: 'pieShadow',
@@ -1763,6 +1781,7 @@
             logError('Chart.register', e);
         }
 
+        // ---------- REPLACED updateDashboardCharts ----------
         async function updateDashboardCharts() {
             try {
                 logInfo('DASHBOARD', 'Updating dashboard charts...');
@@ -1785,6 +1804,7 @@
                 const badge = document.getElementById('eventsBadge');
                 if (badge) badge.textContent = logs.length;
 
+                // ---- CLIENTS PIE (OS detection) ----
                 try {
                     const osCounts = {};
                     logs.forEach(l => {
@@ -1888,11 +1908,24 @@
                     logError('Clients Pie Chart', e);
                 }
 
+                // ---- RESPONSE STATUS DOUGHNUT (real data) ----
                 try {
-                    const statusCounts = getStatusDistribution(logs.length);
+                    // Compute real status code counts from logs
+                    const statusCounts = {};
+                    logs.forEach(l => {
+                        const code = l.status_code || 0; // fallback if missing
+                        const key = code + ' ' + (httpStatusText[code] || 'Unknown');
+                        statusCounts[key] = (statusCounts[key] || 0) + 1;
+                    });
+
                     const statusLabels = Object.keys(statusCounts);
                     const statusData = statusLabels.map(k => statusCounts[k]);
-                    const statusColors = statusLabels.map(k => STATUS_COLORS[k] || '#9ca3af');
+
+                    // Map status codes to colours
+                    const statusColors = statusLabels.map(label => {
+                        const code = parseInt(label.split(' ')[0], 10);
+                        return STATUS_COLORS[code] || '#9ca3af';
+                    });
 
                     const canvas = document.getElementById('statusPieChart');
                     if (!canvas) throw new Error('statusPieChart canvas not found');
@@ -1903,7 +1936,7 @@
                         statusPieInstance.data.datasets[0].data = statusData;
                         statusPieInstance.data.datasets[0].backgroundColor = statusColors;
                         statusPieInstance.update();
-                        logInfo('STATUS DOUGHNUT', 'Updated existing chart');
+                        logInfo('STATUS DOUGHNUT', 'Updated with real data');
                     } else {
                         statusPieInstance = new Chart(ctx, {
                             type: 'doughnut',
@@ -1963,7 +1996,7 @@
                                                 '<div class="modal-stat-item"><div class="modal-stat-label">Count</div><div class="modal-stat-value">' +
                                                 count + '</div></div></div>';
                                             html +=
-                                                '<p style="color:#64748b; font-size:0.9rem;">This status code is returned when the server responds with the above HTTP status.</p>';
+                                                '<p style="color:#64748b; font-size:0.9rem;">This status code was returned by the upstream server.</p>';
                                             showModal('Status: ' + label, html);
                                         }
                                     } catch (err) {
@@ -1972,12 +2005,13 @@
                                 }
                             }
                         });
-                        logInfo('STATUS DOUGHNUT', 'Created new chart');
+                        logInfo('STATUS DOUGHNUT', 'Created new chart with real data');
                     }
                 } catch (e) {
                     logError('Status Doughnut Chart', e);
                 }
 
+                // ---- QPS BAR CHART (remains unchanged) ----
                 try {
                     const now = Date.now();
                     const oneHourAgo = now - 3600000;

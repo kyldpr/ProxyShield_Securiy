@@ -19,10 +19,9 @@
 # Default server configuration
 #
 server {
-#	listen 80 default_server;
-#	listen [::]:80 default_server;
-    listen 127.0.0.1:8080;
-    server_name yourdomain.com;
+	listen 80 default_server;
+	listen [::]:80 default_server;
+    
 	# SSL configuration
 	#
 	# listen 443 ssl default_server;
